@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026. 여수여고 산타의 연말 편지</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FDF8F2',
+                        paper: '#FFFDF9',
+                        deepgreen: '#163A2B',
+                        forestgreen: '#245943',
+                        burgundy: '#8B112B',
+                        cranberry: '#A41634',
+                        gold: '#D4A373',
+                        goldlight: '#FAEDCD',
+                        ink: '#262837'
+                    },
+                    fontFamily: {
+                        serif: ['"함초롱돋움"', '"HCR Dotum"', '"Malgun Gothic"', 'sans-serif'],
+                        sans: ['"함초롱돋움"', '"HCR Dotum"', '"Malgun Gothic"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            font-family: '함초롱돋움', 'HCR Dotum', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+        }
+
+        body {
+            background-color: #FCF6EE;
+            background-image: 
+                radial-gradient(circle at 12% 15%, rgba(212, 163, 115, 0.22) 0%, transparent 42%),
+                radial-gradient(circle at 88% 20%, rgba(139, 17, 43, 0.08) 0%, transparent 38%),
+                radial-gradient(circle at 82% 80%, rgba(22, 58, 43, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 20% 85%, rgba(244, 196, 112, 0.16) 0%, transparent 40%);
+            color: #262837;
+            overflow-x: hidden;
+        }
+
+        /* 반짝이는 크리스마스 전구 가랜드 */
+        .christmas-lights {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            width: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            padding: 0 8px;
+            margin-top: -2px;
+        }
+
+        .bulb {
+            position: relative;
+            width: 12px;
+            height: 18px;
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            animation: twinkle 2.2s infinite ease-in-out alternate;
+        }
+
+        .bulb::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 3px;
+            width: 6px;
+            height: 5px;
+            background: #2b2d42;
+            border-radius: 2px;
+        }
+
+        .bulb-red {
+            background: #ff4d6d;
+            box-shadow: 0 2px 12px 2px rgba(255, 77, 109, 0.75);
+            animation-delay: 0s;
+        }
+
+        .bulb-gold {
+            background: #ffd166;
+            box-shadow: 0 2px 12px 2px rgba(255, 209, 102, 0.8);
+            animation-delay: 0.55s;
+        }
+
+        .bulb-green {
+            background: #2ec4b6;
+            box-shadow: 0 2px 12px 2px rgba(46, 196, 182, 0.75);
+            animation-delay: 1.1s;
+        }
+
+        .bulb-warm {
+            background: #ff9f1c;
+            box-shadow: 0 2px 12px 2px rgba(255, 159, 28, 0.8);
+            animation-delay: 1.65s;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.45; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1.08); }
+        }
+
+        /* 눈 내리는 배경 효과 */
+        .snow-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 40;
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -24px;
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(212, 163, 115, 0.75), 0 0 2px rgba(22, 58, 43, 0.25);
+            user-select: none;
+            animation-name: fall, sway;
+            animation-timing-function: linear, ease-in-out;
+            animation-iteration-count: infinite, infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-24px) rotate(0deg); }
+            100% { transform: translateY(106vh) rotate(360deg); }
+        }
+
+        @keyframes sway {
+            0%, 100% { margin-left: -12px; }
+            50% { margin-left: 26px; }
+        }
+
+        /* 편지지 카드 질감 및 크리스마스 우표/실링 효과 */
+        .letter-card {
+            background-color: #FFFDF9;
+            background-image: 
+                radial-gradient(circle at top right, rgba(250, 237, 205, 0.45), transparent 45%),
+                linear-gradient(to bottom, transparent 96%, rgba(212, 163, 115, 0.16) 97%);
+            background-size: 100% 100%, 100% 2.15rem;
+            box-shadow: 0 12px 28px -6px rgba(22, 58, 43, 0.1), 0 4px 12px -2px rgba(139, 17, 43, 0.06);
+            border: 1px solid rgba(212, 163, 115, 0.55);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+
+        .letter-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 36px -8px rgba(22, 58, 43, 0.16), 0 0 0 1px rgba(212, 163, 115, 0.65);
+        }
+
+        /* 산타 인증 도장 스타일 */
+        .santa-stamp {
+            border: 1.5px dashed rgba(139, 17, 43, 0.45);
+            color: #8B112B;
+            background-color: rgba(139, 17, 43, 0.04);
+            transform: rotate(-4deg);
+        }
+
+        /* 크리스마스 캔디케인 & 에어메일 스트라이프 테두리 */
+        .airmail-border {
+            height: 7px;
+            background: repeating-linear-gradient(
+                -45deg,
+                #8B112B,
+                #8B112B 10px,
+                #FFFDF9 10px,
+                #FFFDF9 17px,
+                #163A2B 17px,
+                #163A2B 27px,
+                #D4A373 27px,
+                #D4A373 34px
+            );
+        }
+
+        /* 낭독 모드 3초 진행 바 애니메이션 */
+        @keyframes progressFill {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        .slide-progress-animate {
+            animation: progressFill 3s linear forwards;
+        }
+
+        /* 등장 애니메이션 */
+        @keyframes popUp {
+            0% { opacity: 0; transform: translateY(16px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .animate-popup {
+            animation: popUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.35); }
+            70% { transform: scale(0.92); }
+            100% { transform: scale(1); }
+        }
+
+        .heart-pop {
+            animation: heartBeat 0.4s ease-in-out;
+        }
+
+        /* 산타 & 루돌프 밤하늘 비행 애니메이션 */
+        @keyframes sleighGlide {
+            0% { transform: translateX(-18px) translateY(0px) rotate(-1deg); }
+            50% { transform: translateX(18px) translateY(-7px) rotate(1deg); }
+            100% { transform: translateX(-18px) translateY(0px) rotate(-1deg); }
+        }
+
+        .sleigh-glide {
+            animation: sleighGlide 5.5s ease-in-out infinite;
+            transform-origin: center;
+        }
+
+        @keyframes bubbleFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-4px) scale(1.02); }
+        }
+
+        .speech-bubble-float {
+            animation: bubbleFloat 3.2s ease-in-out infinite;
+            transform-origin: center;
+        }
+
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.35; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+
+        .star-twinkle {
+            animation: starTwinkle 2.4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col justify-between relative">
+
+    <!-- 눈 내리는 애니메이션 레이어 -->
+    <div id="snowContainer" class="snow-container" aria-hidden="true"></div>
+
+    <!-- 상단 크리스마스 장식 바 & 꼬마전구 가랜드 -->
+    <header-top class="sticky top-0 z-30 block">
+        <div class="airmail-border w-full"></div>
+        <div id="lightsContainer" class="christmas-lights" aria-hidden="true"></div>
+    </header-top>
+
+    <!-- 메인 컨테이너 -->
+    <div class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-8 relative z-10 flex-grow">
+        
+        <!-- 헤더 영역 -->
+        <header class="text-center mb-8 sm:mb-10 relative">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-deepgreen/10 text-deepgreen text-xs sm:text-sm font-bold mb-3 border border-deepgreen/20 shadow-xs">
+                <span>❄️ 2026학년도 여수여자고등학교 연말 성과 나눔회 🎄</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-bold text-deepgreen tracking-tight mb-3 flex items-center justify-center gap-2 flex-wrap">
+                <span>🎅</span>
+                <span>2026. 여수여고 산타의 연말 편지</span>
+                <span class="inline-block animate-bounce">🎁</span>
+            </h1>
+            <p class="text-sm sm:text-base text-ink/80 max-w-xl mx-auto leading-relaxed">
+                올 한 해 함께 걸어온 여수여고 선생님들께 전하는 따뜻한 크리스마스 선물.<br class="hidden sm:inline">
+                고마웠던 순간과 칭찬의 메시지를 산타 우편함에 담아 전해 보세요.
+            </p>
+
+            <!-- 산타 & 루돌프 밤하늘 비행 일러스트 배너 ("여수여고 메리 크리스마스" 말풍선) -->
+            <div class="mt-6 max-w-3xl mx-auto rounded-3xl overflow-hidden shadow-xl border-2 border-gold/70 bg-gradient-to-b from-[#0E2439] via-[#16364D] to-[#1D4842] relative">
+                <svg viewBox="0 0 820 215" class="w-full h-auto block select-none" role="img" aria-label="루돌프 썰매를 타고 여수여고 메리 크리스마스라고 인사하는 산타 일러스트">
+                    <defs>
+                        <!-- 밤하늘 그라데이션 -->
+                        <linearGradient id="nightSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#0B1D33" />
+                            <stop offset="55%" stop-color="#15354E" />
+                            <stop offset="100%" stop-color="#1E4B43" />
+                        </linearGradient>
+                        <!-- 달빛 글로우 -->
+                        <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#FFF3B0" stop-opacity="0.55" />
+                            <stop offset="60%" stop-color="#FFD166" stop-opacity="0.15" />
+                            <stop offset="100%" stop-color="#FFD166" stop-opacity="0" />
+                        </radialGradient>
+                        <!-- 황금 별빛 궤적 -->
+                        <linearGradient id="magicTrailGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#FFD166" stop-opacity="0.05" />
+                            <stop offset="50%" stop-color="#FFE699" stop-opacity="0.55" />
+                            <stop offset="100%" stop-color="#FFFDF5" stop-opacity="0.9" />
+                        </linearGradient>
+                        <!-- 빨간 썰매 그라데이션 -->
+                        <linearGradient id="sleighRedGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#C9184A" />
+                            <stop offset="100%" stop-color="#800F2F" />
+                        </linearGradient>
+                        <!-- 루돌프 코 빛남 -->
+                        <radialGradient id="rudolphNoseGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#FF4D6D" stop-opacity="0.95" />
+                            <stop offset="100%" stop-color="#FF4D6D" stop-opacity="0" />
+                        </radialGradient>
+                    </defs>
+
+                    <!-- 밤하늘 배경 -->
+                    <rect width="820" height="215" fill="url(#nightSkyGrad)" />
+
+                    <!-- 보름달 & 은은한 달무리 -->
+                    <circle cx="715" cy="54" r="56" fill="url(#moonGlow)" />
+                    <circle cx="715" cy="54" r="24" fill="#FFF3B0" />
+                    <circle cx="707" cy="48" r="20" fill="#FFE699" opacity="0.5" />
+
+                    <!-- 반짝이는 밤하늘 별들 -->
+                    <g fill="#FFF3B0">
+                        <circle cx="65" cy="34" r="2.2" class="star-twinkle" />
+                        <circle cx="135" cy="24" r="1.6" />
+                        <circle cx="215" cy="44" r="2.5" class="star-twinkle" style="animation-delay:0.6s" />
+                        <circle cx="315" cy="25" r="1.8" />
+                        <circle cx="435" cy="32" r="2.2" class="star-twinkle" style="animation-delay:1.1s" />
+                        <circle cx="535" cy="22" r="1.7" />
+                        <circle cx="615" cy="40" r="2.4" class="star-twinkle" style="animation-delay:0.4s" />
+                        <circle cx="775" cy="32" r="2.0" />
+                        <!-- 십자 반짝임 별 -->
+                        <path d="M95 58 L97 63 L102 65 L97 67 L95 72 L93 67 L88 65 L93 63 Z" class="star-twinkle" style="animation-delay:0.8s" />
+                        <path d="M565 55 L567 60 L572 62 L567 64 L565 69 L563 64 L558 62 L563 60 Z" class="star-twinkle" style="animation-delay:1.4s" />
+                        <path d="M765 82 L766.5 86 L770.5 87.5 L766.5 89 L765 93 L763.5 89 L759.5 87.5 L763.5 86 Z" class="star-twinkle" />
+                    </g>
+
+                    <!-- 하단 눈 덮인 언덕과 여수여고 겨울 숲 실루엣 -->
+                    <path d="M0 178 Q150 154 320 175 T640 168 T820 176 L820 215 L0 215 Z" fill="#E8F1F5" opacity="0.25" />
+                    <path d="M0 188 Q210 168 430 186 T820 180 L820 215 L0 215 Z" fill="#FDF8F2" opacity="0.95" />
+                    <!-- 작은 전나무 실루엣 -->
+                    <g fill="#163A2B" opacity="0.85">
+                        <polygon points="48,186 58,158 68,186" />
+                        <polygon points="72,188 80,166 88,188" />
+                        <polygon points="732,185 743,154 754,185" />
+                        <polygon points="758,187 767,163 776,187" />
+                    </g>
+
+                    <!-- 루돌프 썰매를 타고 날아가는 산타 그룹 (왼쪽 -> 오른쪽 비행) -->
+                    <g class="sleigh-glide">
+                        <!-- 썰매 뒤로 흐르는 황금빛 마법의 별가루 궤적 -->
+                        <path d="M35 138 Q130 152 245 130" stroke="url(#magicTrailGrad)" stroke-width="5" stroke-linecap="round" fill="none" stroke-dasharray="10 7" />
+                        <path d="M55 150 Q150 162 240 142" stroke="url(#magicTrailGrad)" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75" />
+                        <circle cx="88" cy="142" r="2.5" fill="#FFD166" />
+                        <circle cx="126" cy="148" r="3" fill="#FFF3B0" />
+                        <circle cx="168" cy="138" r="2.2" fill="#FFD166" />
+                        <circle cx="204" cy="144" r="3.2" fill="#FFF3B0" />
+
+                        <!-- 산타의 말풍선 ("여수여고 메리 크리스마스") -->
+                        <g class="speech-bubble-float">
+                            <!-- 말풍선 그림자 -->
+                            <rect x="62" y="20" width="256" height="52" rx="26" fill="#091524" opacity="0.35" />
+                            <!-- 말풍선 본체 -->
+                            <rect x="58" y="16" width="256" height="52" rx="26" fill="#FFFDF9" stroke="#D4A373" stroke-width="2.5" />
+                            <!-- 말풍선 꼬리 (산타 쪽을 향함) -->
+                            <polygon points="262,67 278,67 284,82" fill="#FFFDF9" />
+                            <polyline points="262,67 284,82 278,67" fill="none" stroke="#D4A373" stroke-width="2.2" stroke-linejoin="round" />
+                            <!-- 말풍선 장식 아이콘 & 텍스트 -->
+                            <text x="186" y="47" text-anchor="middle" fill="#8B112B" font-size="17.5" font-weight="bold" letter-spacing="-0.3">
+                                🎄 여수여고 메리 크리스마스 🎅
+                            </text>
+                        </g>
+
+                        <!-- ================= 썰매 & 산타 ================= -->
+                        <g transform="translate(235, 76)">
+                            <!-- 선물 보따리 & 선물 상자들 -->
+                            <circle cx="34" cy="40" r="21" fill="#A41634" />
+                            <path d="M23 24 Q34 30 45 24" stroke="#FFD166" stroke-width="3" fill="none" />
+                            <rect x="16" y="23" width="15" height="15" rx="2" fill="#245943" transform="rotate(-12 16 23)" />
+                            <line x1="23" y1="22" x2="21" y2="37" stroke="#FFD166" stroke-width="2" />
+                            <rect x="37" y="19" width="14" height="14" rx="2" fill="#FFD166" transform="rotate(10 37 19)" />
+                            <line x1="44" y1="19" x2="42" y2="33" stroke="#8B112B" stroke-width="2" />
+
+                            <!-- 산타 몸통 -->
+                            <ellipse cx="64" cy="42" rx="16" ry="18" fill="#C9184A" />
+                            <!-- 산타 흰 털 코트 중앙선 & 벨트 -->
+                            <rect x="49" y="43" width="30" height="5" rx="2" fill="#1D2D44" />
+                            <rect x="61" y="42" width="7" height="7" rx="1.5" fill="none" stroke="#FFD166" stroke-width="2" />
+
+                            <!-- 산타 얼굴 & 수염 -->
+                            <circle cx="67" cy="22" r="10.5" fill="#FFE0BD" />
+                            <!-- 풍성한 흰 수염 -->
+                            <path d="M57 23 Q57 37 68 37 Q79 37 78 23 Q73 27 68 25 Q62 27 57 23 Z" fill="#FFFFFF" />
+                            <!-- 눈 & 빨간 볼 -->
+                            <circle cx="71" cy="20" r="1.4" fill="#262837" />
+                            <circle cx="74" cy="23" r="2.2" fill="#FF8FA3" opacity="0.7" />
+                            <!-- 산타 모자 -->
+                            <path d="M56 17 Q65 2 80 12 Q74 17 56 17 Z" fill="#C9184A" />
+                            <rect x="55" y="14" width="23" height="5" rx="2.5" fill="#FFFFFF" />
+                            <circle cx="53" cy="11" r="3.8" fill="#FFFFFF" />
+
+                            <!-- 손 흔드는 산타 팔 -->
+                            <path d="M62 33 Q52 24 49 17" stroke="#C9184A" stroke-width="6.5" stroke-linecap="round" fill="none" />
+                            <circle cx="48" cy="16" r="3.8" fill="#FFFFFF" />
+
+                            <!-- 고삐 잡은 팔 -->
+                            <path d="M74 35 L88 38" stroke="#C9184A" stroke-width="6" stroke-linecap="round" />
+                            <circle cx="89" cy="38" r="3.5" fill="#FFFFFF" />
+
+                            <!-- 썰매 본체 -->
+                            <path d="M12 42 L95 42 Q105 42 102 54 Q98 66 82 66 L24 66 Q10 66 12 42 Z" fill="url(#sleighRedGrad)" stroke="#FFD166" stroke-width="2" />
+                            <!-- 썰매 금빛 장식 라인 -->
+                            <path d="M16 48 L96 48" stroke="#FFD166" stroke-width="2" />
+                            <!-- 썰매 날 (러너) -->
+                            <path d="M8 75 L98 75 Q114 75 116 61 Q116 56 111 56" stroke="#FFD166" stroke-width="3.5" stroke-linecap="round" fill="none" />
+                            <line x1="30" y1="66" x2="30" y2="75" stroke="#FFD166" stroke-width="3" />
+                            <line x1="78" y1="66" x2="78" y2="75" stroke="#FFD166" stroke-width="3" />
+                        </g>
+
+                        <!-- 썰매와 루돌프를 연결하는 금빛 고삐 -->
+                        <path d="M325 114 Q388 126 446 112" stroke="#FFD166" stroke-width="2" fill="none" />
+                        <path d="M332 126 Q425 136 518 112" stroke="#FFD166" stroke-width="1.8" fill="none" opacity="0.85" />
+
+                        <!-- ================= 뒤쪽 순록 (보조 루돌프) ================= -->
+                        <g transform="translate(422, 84)">
+                            <!-- 다리 (달리는 포즈) -->
+                            <path d="M16 42 L6 56" stroke="#8D5B4C" stroke-width="4.5" stroke-linecap="round" />
+                            <path d="M24 44 L20 59" stroke="#74483B" stroke-width="4.5" stroke-linecap="round" />
+                            <path d="M44 42 L54 55" stroke="#8D5B4C" stroke-width="4.5" stroke-linecap="round" />
+                            <path d="M40 44 L46 58" stroke="#74483B" stroke-width="4.5" stroke-linecap="round" />
+                            <!-- 몸통 & 꼬리 -->
+                            <ellipse cx="30" cy="34" rx="18" ry="11" fill="#9C6644" />
+                            <circle cx="11" cy="30" r="4" fill="#EDE0D4" />
+                            <!-- 목 & 머리 -->
+                            <path d="M42 30 L49 16" stroke="#9C6644" stroke-width="9" stroke-linecap="round" />
+                            <ellipse cx="53" cy="14" rx="9.5" ry="7.5" fill="#B08968" />
+                            <!-- 빨간 방울 목걸이 -->
+                            <path d="M40 24 Q47 28 51 22" stroke="#C9184A" stroke-width="3.5" fill="none" />
+                            <circle cx="47" cy="27" r="2.5" fill="#FFD166" />
+                            <!-- 뿔 -->
+                            <path d="M48 8 L45 -3 M46 2 L41 0 M52 8 L54 -2" stroke="#DDB892" stroke-width="2.2" stroke-linecap="round" fill="none" />
+                            <!-- 눈 & 코 -->
+                            <circle cx="55" cy="12" r="1.4" fill="#262837" />
+                            <circle cx="62" cy="14" r="2.5" fill="#582F0E" />
+                        </g>
+
+                        <!-- ================= 앞쪽 선두 루돌프 (반짝이는 빨간 코) ================= -->
+                        <g transform="translate(498, 80)">
+                            <!-- 다리 (역동적 비행 포즈) -->
+                            <path d="M16 44 L5 58" stroke="#7F4F24" stroke-width="4.8" stroke-linecap="round" />
+                            <path d="M25 46 L19 61" stroke="#653E1C" stroke-width="4.8" stroke-linecap="round" />
+                            <path d="M46 43 L59 54" stroke="#7F4F24" stroke-width="4.8" stroke-linecap="round" />
+                            <path d="M42 46 L52 59" stroke="#653E1C" stroke-width="4.8" stroke-linecap="round" />
+                            <!-- 몸통 & 꼬리 -->
+                            <ellipse cx="31" cy="35" rx="19" ry="11.5" fill="#9C6644" />
+                            <circle cx="11" cy="31" r="4.2" fill="#EDE0D4" />
+                            <!-- 목 & 머리 -->
+                            <path d="M44 31 L51 16" stroke="#9C6644" stroke-width="9.5" stroke-linecap="round" />
+                            <ellipse cx="55" cy="14" rx="10" ry="8" fill="#B08968" />
+                            <!-- 빨간 방울 목걸이 -->
+                            <path d="M41 25 Q49 29 53 23" stroke="#C9184A" stroke-width="3.8" fill="none" />
+                            <circle cx="49" cy="28" r="2.8" fill="#FFD166" />
+                            <!-- 멋진 황금빛 사슴뿔 -->
+                            <path d="M50 7 L46 -5 M48 1 L42 -1 M54 7 L57 -4 M55 1 L60 -1" stroke="#E6CCB2" stroke-width="2.4" stroke-linecap="round" fill="none" />
+                            <!-- 눈 -->
+                            <circle cx="57" cy="12" r="1.5" fill="#262837" />
+                            <!-- 반짝이는 루돌프 빨간 코 & 광채 -->
+                            <circle cx="65.5" cy="14" r="11" fill="url(#rudolphNoseGlow)" />
+                            <circle cx="65.5" cy="14" r="3.6" fill="#FF2A55" />
+                            <circle cx="64.5" cy="13" r="1.1" fill="#FFFFFF" />
+                        </g>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- 실시간 통계 & 낭독 모드 버튼 바 -->
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <div class="inline-flex items-center gap-2 bg-paper px-4 py-2 rounded-2xl border border-gold/60 shadow-sm text-sm">
+                    <span class="text-burgundy font-bold">📮 현재 도착한 산타 편지</span>
+                    <span id="totalLetterCount" class="bg-burgundy text-white font-bold px-2.5 py-0.5 rounded-full text-xs">0통</span>
+                </div>
+                <button onclick="openSlideMode()" class="inline-flex items-center gap-2 bg-gradient-to-r from-deepgreen to-forestgreen hover:opacity-95 text-white px-4 py-2 rounded-2xl shadow-md text-sm font-bold transition cursor-pointer border border-gold/30">
+                    <span>📽️</span>
+                    <span>나눔회 전체 낭독 모드 (3초 자동재생)</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 상단 탭 네비게이션 -->
+        <nav class="max-w-lg mx-auto mb-8 bg-paper p-1.5 rounded-2xl shadow-md border border-gold/50 grid grid-cols-2 gap-1.5" role="tablist">
+            <button id="tabWrite" onclick="switchTab('write')" role="tab" aria-selected="true"
+                class="py-3 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 bg-burgundy text-white shadow-sm cursor-pointer">
+                <span>✉️</span>
+                <span>편지 보내기</span>
+            </button>
+            <button id="tabMailbox" onclick="switchTab('mailbox')" role="tab" aria-selected="false"
+                class="py-3 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 text-deepgreen hover:bg-goldlight/60 cursor-pointer">
+                <span>📬</span>
+                <span>우편함 열어보기</span>
+            </button>
+        </nav>
+
+        <!-- [탭 1] 편지 보내기 (Write Letter) -->
+        <main id="sectionWrite" class="max-w-2xl mx-auto animate-popup">
+            <div class="bg-paper rounded-3xl shadow-xl border border-gold/60 overflow-hidden relative">
+                <div class="airmail-border"></div>
+                <div class="p-6 sm:p-9">
+                    <div class="flex items-center justify-between border-b border-gold/35 pb-4 mb-6">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 text-xs font-bold text-burgundy mb-1">
+                                <span>✨ MERRY CHRISTMAS & HAPPY NEW YEAR</span>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-deepgreen">산타 우편함에 편지 넣기</h2>
+                            <p class="text-xs sm:text-sm text-ink/65 mt-1">칭찬하고 싶은 부서·학년을 선택하고 따뜻한 한마디를 남겨주세요.</p>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <span class="text-3xl sm:text-4xl select-none">🎅</span>
+                            <span class="santa-stamp text-[10px] font-bold px-2 py-0.5 rounded-md mt-1">여수여고 산타</span>
+                        </div>
+                    </div>
+
+                    <form id="letterForm" onsubmit="handleSendLetter(event)" class="space-y-6">
+                        <!-- 받는 대상 선택 -->
+                        <div>
+                            <label class="block text-sm font-bold text-deepgreen mb-2">
+                                🎁 받는 부서 / 학년 선택 <span class="text-burgundy">*</span>
+                            </label>
+                            <!-- 빠른 선택 버튼 그리드 -->
+                            <div id="deptQuickButtons" class="flex flex-wrap gap-2 mb-3">
+                                <!-- JS로 동적 생성 -->
+                            </div>
+                            <select id="recipientSelect" required
+                                class="w-full rounded-2xl border border-gold/60 bg-cream/60 px-4 py-3 text-sm sm:text-base font-bold text-ink focus:outline-none focus:ring-2 focus:ring-deepgreen focus:border-transparent transition">
+                                <!-- JS로 옵션 동기화 -->
+                            </select>
+                        </div>
+
+                        <!-- 칭찬 내용 입력 -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label for="letterContent" class="block text-sm font-bold text-deepgreen">
+                                    💌 칭찬하고 싶은 내용 및 감사 메시지 <span class="text-burgundy">*</span>
+                                </label>
+                                <span id="charCount" class="text-xs text-ink/50">0 / 400자</span>
+                            </div>
+                            <textarea id="letterContent" rows="5" maxlength="400" required
+                                oninput="updateCharCount()"
+                                placeholder="예) 복잡한 학사 일정과 행사들을 꼼꼼하게 조율해 주신 덕분에 올 한 해 현장에서 큰 힘을 얻었습니다. 늘 밝은 미소로 도와주셔서 정말 감사합니다!"
+                                class="w-full rounded-2xl border border-gold/60 bg-cream/40 p-4 text-sm sm:text-base leading-relaxed text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-deepgreen focus:border-transparent transition resize-none"></textarea>
+                            
+                            <!-- 문장 도우미 칩 -->
+                            <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                                <span class="text-xs text-ink/55 mr-1">🎄 한 줄 인사 추가:</span>
+                                <button type="button" onclick="appendPhrase('올 한 해 정말 고생 많으셨습니다!')" class="text-xs bg-goldlight/80 hover:bg-goldlight text-deepgreen font-medium px-2.5 py-1 rounded-full transition cursor-pointer">+ 고생 많으셨습니다</button>
+                                <button type="button" onclick="appendPhrase('함께 일할 수 있어서 든든하고 행복했습니다.')" class="text-xs bg-goldlight/80 hover:bg-goldlight text-deepgreen font-medium px-2.5 py-1 rounded-full transition cursor-pointer">+ 함께해서 든든했습니다</button>
+                                <button type="button" onclick="appendPhrase('따뜻한 연말 보내시고 새해 복 많이 받으세요!')" class="text-xs bg-goldlight/80 hover:bg-goldlight text-deepgreen font-medium px-2.5 py-1 rounded-full transition cursor-pointer">+ 따뜻한 연말 보내세요</button>
+                            </div>
+                        </div>
+
+                        <!-- 보내는 사람 -->
+                        <div>
+                            <label for="senderInput" class="block text-sm font-bold text-deepgreen mb-2">
+                                🦌 보내는 사람 <span class="text-xs font-normal text-ink/55">(비워두면 '익명의 산타'로 전달됩니다)</span>
+                            </label>
+                            <input type="text" id="senderInput" maxlength="25"
+                                placeholder="익명의 산타"
+                                class="w-full rounded-2xl border border-gold/60 bg-cream/60 px-4 py-3 text-sm sm:text-base text-ink placeholder:text-ink/45 focus:outline-none focus:ring-2 focus:ring-deepgreen focus:border-transparent transition">
+                        </div>
+
+                        <!-- 제출 버튼 -->
+                        <div class="pt-2">
+                            <button type="submit"
+                                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-burgundy to-cranberry hover:opacity-95 text-white font-bold text-base sm:text-lg shadow-lg hover:shadow-xl transform active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                <span>산타 우편함에 편지 넣기 🎅</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <!-- [탭 2] 우편함 열어보기 (Mailbox) -->
+        <section id="sectionMailbox" class="hidden animate-popup">
+            <!-- 부서/학년 선택 필터 바 -->
+            <div class="bg-paper rounded-3xl p-4 sm:p-6 shadow-md border border-gold/50 mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <h2 class="text-lg sm:text-xl font-bold text-deepgreen flex items-center gap-2">
+                        <span>📮 부서·학년별 산타 우편함</span>
+                    </h2>
+                    <span id="filterSummaryText" class="text-xs sm:text-sm text-burgundy font-bold">전체 보기 (14통)</span>
+                </div>
+                
+                <!-- 필터 버튼 목록 -->
+                <div id="mailboxFilterButtons" class="flex flex-wrap gap-2">
+                    <!-- JS로 동적 생성 -->
+                </div>
+            </div>
+
+            <!-- 편지 카드 그리드 -->
+            <div id="letterGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                <!-- JS로 카드 렌더링 -->
+            </div>
+
+            <!-- 빈 우편함 안내 -->
+            <div id="emptyMailbox" class="hidden text-center py-16 px-4 bg-paper rounded-3xl border border-dashed border-gold">
+                <div class="text-5xl mb-3">🎄</div>
+                <h3 class="text-lg font-bold text-deepgreen mb-1">아직 이 우편함에 도착한 편지가 없어요</h3>
+                <p class="text-sm text-ink/65 mb-5">첫 번째 산타가 되어 따뜻한 칭찬 편지를 보내보시는 건 어떨까요?</p>
+                <button onclick="switchTab('write')" class="px-5 py-2.5 rounded-2xl bg-burgundy text-white text-sm font-bold hover:bg-burgundy/90 transition cursor-pointer">
+                    ✉️ 첫 편지 쓰러 가기
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- 푸터 -->
+    <footer class="text-center py-6 px-4 text-xs sm:text-sm text-ink/65 relative z-10 border-t border-gold/30 bg-paper/75 mt-10">
+        <p class="text-deepgreen font-bold mb-1">🎄 2027년에도 여수여고의 따뜻한 동행을 응원합니다 — 여수여고 산타 드림 🎅</p>
+        <p class="text-[11px] text-ink/50">2026학년도 여수여자고등학교 교육과정 성과 나눔회</p>
+    </footer>
+
+    <!-- 전송 완료 축하 모달 / 토스트 오버레이 -->
+    <div id="toastOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="bg-paper rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-2 border-gold animate-popup relative overflow-hidden">
+            <div class="airmail-border absolute top-0 left-0 w-full"></div>
+            <div class="w-16 h-16 mx-auto mt-2 mb-4 rounded-full bg-goldlight flex items-center justify-center text-4xl shadow-inner">
+                🎁
+            </div>
+            <h3 class="text-xl sm:text-2xl font-bold text-deepgreen mb-2">산타 우편함에 쏙 들어갔어요!</h3>
+            <p id="toastRecipientMsg" class="text-sm sm:text-base text-ink/80 mb-6 leading-relaxed">
+                전달하신 따뜻한 마음이 우편함에 안전하게 도착했습니다.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+                <button onclick="closeToastAndViewMailbox()" class="flex-1 py-3 px-4 rounded-2xl bg-deepgreen hover:bg-forestgreen text-white font-bold text-sm transition cursor-pointer">
+                    📬 우편함에서 확인하기
+                </button>
+                <button onclick="closeToast()" class="flex-1 py-3 px-4 rounded-2xl bg-cream hover:bg-goldlight/60 text-deepgreen border border-gold/60 font-bold text-sm transition cursor-pointer">
+                    ✉️ 한 통 더 쓰기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 나눔회 현장 전체 낭독(슬라이드) 모달 (3초 자동 재생) -->
+    <div id="slideModal" class="fixed inset-0 z-50 hidden flex-col justify-between bg-[#102B20]/95 text-cream p-4 sm:p-8 backdrop-blur-md">
+        <!-- 상단 3초 자동 진행 바 -->
+        <div class="fixed top-0 left-0 w-full h-1.5 bg-white/15 z-50">
+            <div id="slideProgressBar" class="h-full bg-gradient-to-r from-gold via-[#ffd166] to-burgundy w-0"></div>
+        </div>
+
+        <!-- 모달 상단 바 -->
+        <div class="max-w-4xl w-full mx-auto flex flex-wrap items-center justify-between gap-2 pt-2">
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl sm:text-3xl">🎄</span>
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-goldlight flex items-center gap-2">
+                        <span>2026. 여수여고 산타의 연말 편지 낭독</span>
+                        <span id="autoStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-burgundy text-white font-bold">3초 자동재생 중</span>
+                    </h2>
+                    <p id="slideCounter" class="text-xs text-cream/75 mt-0.5">1 / 14 번째 편지</p>
+                </div>
+            </div>
+            <button onclick="closeSlideMode()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-bold transition cursor-pointer">
+                ✕ 닫기
+            </button>
+        </div>
+
+        <!-- 모달 중앙 편지지 카드 -->
+        <div class="max-w-3xl w-full mx-auto my-auto py-4">
+            <div id="slideCardContainer" class="letter-card rounded-3xl overflow-hidden text-ink shadow-2xl">
+                <div class="airmail-border"></div>
+                <div class="p-6 sm:p-12">
+                    <div class="flex flex-nowrap items-center justify-between gap-2 mb-6">
+                        <span id="slideRecipient" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full bg-deepgreen text-white text-xs sm:text-base font-bold shadow-xs whitespace-nowrap shrink-0">
+                            🎁 To. 교무기획부
+                        </span>
+                        <span class="santa-stamp text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-md whitespace-nowrap shrink-0">🎅 여수여고 산타 인증</span>
+                    </div>
+                    <p id="slideContent" class="text-lg sm:text-2xl leading-relaxed sm:leading-loose text-ink min-h-[150px] sm:min-h-[190px] flex items-center font-medium">
+                        내용이 표시됩니다.
+                    </p>
+                    <div class="mt-8 pt-5 border-t border-gold/40 flex items-center justify-between">
+                        <button id="slideHeartBtn" onclick="likeCurrentSlide()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-burgundy/10 hover:bg-burgundy/20 text-burgundy font-bold text-sm sm:text-base transition cursor-pointer">
+                            <span>따뜻해요 ❤️</span>
+                            <span id="slideHearts">0</span>
+                        </button>
+                        <div class="text-base sm:text-lg font-bold text-deepgreen">
+                            From. <span id="slideSender">익명의 산타</span> 🎅
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 모달 하단 컨트롤 -->
+        <div class="max-w-4xl w-full mx-auto flex flex-wrap items-center justify-center gap-3 sm:gap-4 pb-2">
+            <button onclick="manualPrevSlide()" class="px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm sm:text-base transition cursor-pointer">
+                ← 이전 편지
+            </button>
+            <button id="toggleAutoPlayBtn" onclick="toggleAutoPlay()" class="px-5 py-3 rounded-2xl bg-burgundy hover:bg-cranberry text-white font-bold text-sm sm:text-base shadow-lg transition cursor-pointer flex items-center gap-1.5">
+                <span>⏸ 일시정지</span>
+            </button>
+            <button onclick="manualNextSlide()" class="px-5 py-3 rounded-2xl bg-gold hover:bg-gold/90 text-deepgreen font-bold text-sm sm:text-base shadow-lg transition cursor-pointer">
+                다음 편지 →
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 여수여고 부서 및 학년 목록 ('교장 선생님', '교감 선생님' 반영)
+        const DEPARTMENTS = [
+            "학교 전체",
+            "교장 선생님",
+            "교감 선생님",
+            "교무기획부",
+            "교육과정부",
+            "연구정보부",
+            "생활안전부",
+            "진로진학부",
+            "진로상담",
+            "인문사회부",
+            "자연과학부",
+            "예체능부",
+            "1학년부",
+            "2학년부",
+            "3학년부",
+            "특수",
+            "보건",
+            "Wee클래스",
+            "영양",
+            "행정실"
+        ];
+
+        // 초기 샘플 칭찬 편지 데이터
+        const INITIAL_LETTERS = [
+            {
+                id: 101,
+                recipient: "교무기획부",
+                content: "복잡한 학사 일정과 굵직한 학교 행사들을 꼼꼼하게 조율해 주셔서 올 한 해 현장에서 큰 갈피를 잡을 수 있었습니다. 보이지 않는 곳에서 미리 챙겨 주신 세심함 덕분에 여수여고의 1년이 참 안정적으로 흘러갔습니다.",
+                sender: "든든한 동료 교사 산타",
+                timestamp: "2026. 12. 15. 오전 09:20",
+                hearts: 14
+            },
+            {
+                id: 102,
+                recipient: "교장 선생님",
+                content: "늘 따뜻한 시선으로 학생들과 선생님들의 목소리에 귀 기울여 주시고, 여수여고가 행복하게 성장할 수 있도록 든든한 울타리가 되어 주셔서 진심으로 감사드립니다. 건강한 연말 보내세요!",
+                sender: "여수여고 교직원 산타 일동",
+                timestamp: "2026. 12. 15. 오전 09:30",
+                hearts: 25
+            },
+            {
+                id: 103,
+                recipient: "교감 선생님",
+                content: "학교 곳곳의 크고 작은 일들을 세심하게 살피시고, 선생님들이 교육활동에 전념할 수 있도록 항상 따뜻하게 격려하고 지원해 주셔서 큰 힘이 되었습니다. 올 한 해 정말 감사드립니다!",
+                sender: "감사한 마음을 담은 산타",
+                timestamp: "2026. 12. 15. 오전 09:38",
+                hearts: 23
+            },
+            {
+                id: 104,
+                recipient: "3학년부",
+                content: "수능과 수시 지도까지 긴 호흡으로 학생들 한 명 한 명의 진로를 끝까지 책임져 주신 3학년부 선생님들 정말 존경합니다. 새벽부터 밤늦게까지 불 켜진 교무실을 보며 큰 감동을 받았습니다. 정말 고생 많으셨어요!",
+                sender: "응원하는 후배 산타",
+                timestamp: "2026. 12. 15. 오전 09:45",
+                hearts: 21
+            },
+            {
+                id: 105,
+                recipient: "보건",
+                content: "아픈 학생들이 찾아올 때마다 늘 따뜻한 미소로 세심하게 보살펴 주시고, 교직원들의 건강까지 꼼꼼히 챙겨 주셔서 정말 감사합니다. 보건실이 있어 우리 학교가 한층 더 안전하고 포근합니다!",
+                sender: "건강 지킴이 산타",
+                timestamp: "2026. 12. 15. 오전 09:58",
+                hearts: 18
+            },
+            {
+                id: 106,
+                recipient: "교육과정부",
+                content: "고교학점제와 다양한 선택과목 운영으로 챙길 서류와 안내 사항이 산더미였을 텐데, 항상 친절하게 설명해 주시고 선생님들의 수업 연구를 뒷받침해 주셔서 감사합니다.",
+                sender: "익명의 산타",
+                timestamp: "2026. 12. 15. 오전 10:10",
+                hearts: 12
+            },
+            {
+                id: 107,
+                recipient: "Wee클래스",
+                content: "마음이 지치고 흔들리는 아이들의 이야기에 늘 깊이 귀 기울여 주시고, 담임교사와도 따뜻하게 소통하며 함께 해법을 찾아주셔서 큰 의지가 되었습니다. 여수여고의 다정한 쉼터가 되어주셔서 고맙습니다.",
+                sender: "고마운 담임 산타",
+                timestamp: "2026. 12. 15. 오전 10:22",
+                hearts: 17
+            },
+            {
+                id: 108,
+                recipient: "생활안전부",
+                content: "매일 아침 등굣길 맞이부터 학생들의 안전과 생활 지도를 위해 늘 현장에서 발로 뛰어주셔서 감사합니다. 덕분에 학생들이 편안하고 안전한 울타리 안에서 즐겁게 학교생활을 할 수 있었습니다.",
+                sender: "감사한 마음을 담은 산타",
+                timestamp: "2026. 12. 15. 오전 10:32",
+                hearts: 16
+            },
+            {
+                id: 109,
+                recipient: "영양",
+                content: "매일 점심시간이 기다려질 만큼 정성 가득하고 건강한 급식을 준비해 주셔서 정말 감사합니다. 맛있는 식사 한 끼 덕분에 오후 수업과 업무까지 힘내서 이어갈 수 있었습니다. 늘 감사드립니다!",
+                sender: "점심시간이 행복한 산타",
+                timestamp: "2026. 12. 15. 오전 10:48",
+                hearts: 24
+            },
+            {
+                id: 110,
+                recipient: "1학년부",
+                content: "중학교를 갓 졸업하고 입학한 1학년 학생들이 여수여고에 잘 적응할 수 있도록 따뜻하게 보듬어 주셔서 감사합니다. 학기 초부터 지금까지 애써주신 덕분에 아이들이 한 뼘 더 성장했습니다.",
+                sender: "익명의 산타",
+                timestamp: "2026. 12. 15. 오전 11:05",
+                hearts: 11
+            },
+            {
+                id: 111,
+                recipient: "특수",
+                content: "학생 한 명 한 명의 속도와 눈높이에 맞춰 세심하게 지도하시고, 통합교육 환경에서도 모든 아이들이 자연스럽게 어울릴 수 있도록 다리를 놓아주셔서 깊이 감사드립니다.",
+                sender: "함께 걷는 동료 산타",
+                timestamp: "2026. 12. 15. 오전 11:12",
+                hearts: 15
+            },
+            {
+                id: 112,
+                recipient: "2학년부",
+                content: "학교의 허리 역할을 하며 학업과 동아리, 진로 탐색까지 균형 있게 이끌어 주신 2학년부 선생님들 최고예요! 활기차고 따뜻한 학년 분위기 덕분에 지나갈 때마다 기분이 좋아졌습니다.",
+                sender: "루돌프 산타",
+                timestamp: "2026. 12. 15. 오전 11:18",
+                hearts: 13
+            },
+            {
+                id: 113,
+                recipient: "진로상담",
+                content: "진로 방향을 고민하는 학생들에게 현실적이면서도 따뜻한 조언을 건네주시고, 맞춤형 상담으로 아이들이 스스로 길을 찾을 수 있도록 이끌어 주셔서 진심으로 감사합니다.",
+                sender: "익명의 산타",
+                timestamp: "2026. 12. 15. 오전 11:30",
+                hearts: 14
+            },
+            {
+                id: 114,
+                recipient: "행정실",
+                content: "쾌적한 교육 환경 조성부터 각종 예산·시설 지원까지 항상 신속하고 따뜻하게 협조해 주셔서 감사합니다. 행정실 선생님들의 든든한 지원 덕분에 교육활동에만 온전히 집중할 수 있었습니다!",
+                sender: "교무실 산타 일동",
+                timestamp: "2026. 12. 15. 오전 11:55",
+                hearts: 19
+            }
+        ];
+
+        // 애플리케이션 상태 (In-Memory State)
+        let letters = [...INITIAL_LETTERS];
+        let selectedFilter = "전체 보기";
+        let lastSentRecipient = "전체 보기";
+        let currentSlideIndex = 0;
+
+        // 3초 자동 낭독 타이머 상태
+        let slideAutoInterval = null;
+        let isAutoPlaying = true;
+        const SLIDE_DURATION_MS = 3000;
+
+        // 초기화 실행
+        document.addEventListener("DOMContentLoaded", () => {
+            createChristmasLights();
+            createSnowflakes();
+            initDepartmentControls();
+            renderMailbox();
+            updateTotalCount();
+        });
+
+        // 상단 반짝이는 크리스마스 전구 생성
+        function createChristmasLights() {
+            const container = document.getElementById("lightsContainer");
+            const colors = ["bulb-red", "bulb-gold", "bulb-green", "bulb-warm"];
+            const count = Math.min(Math.floor(window.innerWidth / 55), 24);
+
+            for (let i = 0; i < count; i++) {
+                const bulb = document.createElement("span");
+                bulb.className = `bulb ${colors[i % colors.length]}`;
+                container.appendChild(bulb);
+            }
+        }
+
+        // 눈 내리는 배경 생성
+        function createSnowflakes() {
+            const container = document.getElementById("snowContainer");
+            const symbols = ["❄", "❅", "❆", "✦", "•"];
+            const count = 34;
+
+            for (let i = 0; i < count; i++) {
+                const flake = document.createElement("div");
+                flake.className = "snowflake";
+                flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                
+                const size = Math.random() * 13 + 8;
+                const left = Math.random() * 100;
+                const fallDuration = Math.random() * 10 + 10;
+                const swayDuration = Math.random() * 4 + 3;
+                const delay = Math.random() * -20;
+
+                flake.style.fontSize = `${size}px`;
+                flake.style.left = `${left}vw`;
+                flake.style.opacity = (Math.random() * 0.6 + 0.25).toFixed(2);
+                flake.style.animationDuration = `${fallDuration}s, ${swayDuration}s`;
+                flake.style.animationDelay = `${delay}s, ${delay}s`;
+
+                container.appendChild(flake);
+            }
+        }
+
+        // 부서/학년 선택 드롭다운 및 빠른 버튼 초기화
+        function initDepartmentControls() {
+            const select = document.getElementById("recipientSelect");
+            const quickContainer = document.getElementById("deptQuickButtons");
+
+            DEPARTMENTS.forEach((dept, idx) => {
+                const option = document.createElement("option");
+                option.value = dept;
+                option.textContent = dept;
+                select.appendChild(option);
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = dept;
+                btn.dataset.dept = dept;
+                btn.className = `dept-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer ${
+                    idx === 0 
+                        ? "bg-deepgreen text-white border-deepgreen shadow-xs font-bold" 
+                        : "bg-cream hover:bg-goldlight/60 text-deepgreen border-gold/50"
+                }`;
+                btn.onclick = () => {
+                    select.value = dept;
+                    highlightDeptChip(dept);
+                };
+                quickContainer.appendChild(btn);
+            });
+
+            select.addEventListener("change", (e) => {
+                highlightDeptChip(e.target.value);
+            });
+        }
+
+        function highlightDeptChip(selectedDept) {
+            document.querySelectorAll(".dept-chip").forEach(btn => {
+                if (btn.dataset.dept === selectedDept) {
+                    btn.className = "dept-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition cursor-pointer bg-deepgreen text-white border-deepgreen shadow-xs";
+                } else {
+                    btn.className = "dept-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer bg-cream hover:bg-goldlight/60 text-deepgreen border-gold/50";
+                }
+            });
+        }
+
+        // 탭 전환 ([편지 보내기] <-> [우편함 열어보기])
+        function switchTab(tabName) {
+            const tabWrite = document.getElementById("tabWrite");
+            const tabMailbox = document.getElementById("tabMailbox");
+            const sectionWrite = document.getElementById("sectionWrite");
+            const sectionMailbox = document.getElementById("sectionMailbox");
+
+            if (tabName === "write") {
+                tabWrite.className = "py-3 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 bg-burgundy text-white shadow-sm cursor-pointer";
+                tabWrite.setAttribute("aria-selected", "true");
+                tabMailbox.className = "py-3 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 text-deepgreen hover:bg-goldlight/50 cursor-pointer";
+                tabMailbox.setAttribute("aria-selected", "false");
+
+                sectionWrite.classList.remove("hidden");
+                sectionMailbox.classList.add("hidden");
+            } else {
+                tabMailbox.className = "py-3 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 bg-deepgreen text-white shadow-sm cursor-pointer";
+                tabMailbox.setAttribute("aria-selected", "true");
+                tabWrite.className = "py-3 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 text-deepgreen hover:bg-goldlight/50 cursor-pointer";
+                tabWrite.setAttribute("aria-selected", "false");
+
+                sectionWrite.classList.add("hidden");
+                sectionMailbox.classList.remove("hidden");
+                renderMailbox();
+            }
+        }
+
+        function updateCharCount() {
+            const textarea = document.getElementById("letterContent");
+            const counter = document.getElementById("charCount");
+            counter.textContent = `${textarea.value.length} / 400자`;
+        }
+
+        function appendPhrase(phrase) {
+            const textarea = document.getElementById("letterContent");
+            const current = textarea.value.trim();
+            const nextText = current ? `${current} ${phrase}` : phrase;
+            if (nextText.length <= 400) {
+                textarea.value = nextText;
+                updateCharCount();
+                textarea.focus();
+            }
+        }
+
+        function getFormattedNow() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, "0");
+            const day = String(now.getDate()).padStart(2, "0");
+            const hours = now.getHours();
+            const ampm = hours >= 12 ? "오후" : "오전";
+            const hour12 = String(hours % 12 || 12).padStart(2, "0");
+            const mins = String(now.getMinutes()).padStart(2, "0");
+            return `${year}. ${month}. ${day}. ${ampm} ${hour12}:${mins}`;
+        }
+
+        function handleSendLetter(event) {
+            event.preventDefault();
+
+            const recipient = document.getElementById("recipientSelect").value;
+            const content = document.getElementById("letterContent").value.trim();
+            const senderRaw = document.getElementById("senderInput").value.trim();
+            const sender = senderRaw || "익명의 산타";
+
+            if (!content) return;
+
+            const newLetter = {
+                id: Date.now(),
+                recipient,
+                content,
+                sender,
+                timestamp: getFormattedNow(),
+                hearts: 1
+            };
+
+            letters.unshift(newLetter);
+            lastSentRecipient = recipient;
+            updateTotalCount();
+
+            document.getElementById("letterContent").value = "";
+            document.getElementById("senderInput").value = "";
+            updateCharCount();
+
+            document.getElementById("toastRecipientMsg").innerHTML = 
+                `<strong class="text-deepgreen">[${escapeHtml(recipient)}]</strong> 우편함으로<br>따뜻한 칭찬 편지가 안전하게 배달되었습니다.`;
+            const overlay = document.getElementById("toastOverlay");
+            overlay.classList.remove("hidden");
+            overlay.classList.add("flex");
+        }
+
+        function closeToast() {
+            const overlay = document.getElementById("toastOverlay");
+            overlay.classList.add("hidden");
+            overlay.classList.remove("flex");
+        }
+
+        function closeToastAndViewMailbox() {
+            closeToast();
+            selectedFilter = lastSentRecipient;
+            switchTab("mailbox");
+        }
+
+        function updateTotalCount() {
+            document.getElementById("totalLetterCount").textContent = `${letters.length}통`;
+        }
+
+        // 우편함 필터 버튼 및 편지 카드 렌더링
+        function renderMailbox() {
+            renderFilterButtons();
+
+            const grid = document.getElementById("letterGrid");
+            const emptyBox = document.getElementById("emptyMailbox");
+            const summaryText = document.getElementById("filterSummaryText");
+
+            const filtered = selectedFilter === "전체 보기"
+                ? letters
+                : letters.filter(item => item.recipient === selectedFilter);
+
+            summaryText.textContent = `${selectedFilter} (${filtered.length}통)`;
+            grid.innerHTML = "";
+
+            if (filtered.length === 0) {
+                emptyBox.classList.remove("hidden");
+                return;
+            } else {
+                emptyBox.classList.add("hidden");
+            }
+
+            filtered.forEach((letter, index) => {
+                const card = document.createElement("article");
+                card.className = "letter-card rounded-3xl overflow-hidden flex flex-col justify-between animate-popup";
+                card.style.animationDelay = `${Math.min(index * 0.05, 0.35)}s`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="airmail-border"></div>
+                        <div class="p-5 sm:p-7">
+                            <!-- 상단 배지 및 산타 배달완료 도장 (한 줄 고정 배치, 보낸 일시 제거) -->
+                            <div class="flex flex-nowrap items-center justify-between gap-1.5 mb-4">
+                                <span class="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1 rounded-full bg-deepgreen text-white text-[11px] sm:text-sm font-bold shadow-xs whitespace-nowrap shrink-0">
+                                    <span>🎁</span>
+                                    <span>To. ${escapeHtml(letter.recipient)}</span>
+                                </span>
+                                <span class="santa-stamp text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md whitespace-nowrap shrink-0">🎅 산타 배달완료</span>
+                            </div>
+
+                            <!-- 편지 본문 -->
+                            <p class="text-sm sm:text-base text-ink leading-[1.9] whitespace-pre-line break-keep">
+                                ${escapeHtml(letter.content)}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 하단 공감 버튼 및 보낸 이 -->
+                    <div class="px-6 sm:px-7 py-4 bg-cream/70 border-t border-gold/35 flex items-center justify-between gap-2">
+                        <button onclick="toggleHeart(${letter.id}, this)" 
+                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-paper hover:bg-burgundy/10 border border-burgundy/25 text-burgundy text-xs sm:text-sm font-bold transition cursor-pointer">
+                            <span>따뜻해요 ❤️</span>
+                            <span id="heart-count-${letter.id}">${letter.hearts}</span>
+                        </button>
+                        <div class="text-xs sm:text-sm font-bold text-deepgreen">
+                            From. ${escapeHtml(letter.sender)} 🎅
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderFilterButtons() {
+            const container = document.getElementById("mailboxFilterButtons");
+            container.innerHTML = "";
+
+            const allOptions = ["전체 보기", ...DEPARTMENTS];
+            allOptions.forEach(option => {
+                const count = option === "전체 보기" 
+                    ? letters.length 
+                    : letters.filter(l => l.recipient === option).length;
+
+                const isSelected = selectedFilter === option;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.onclick = () => {
+                    selectedFilter = option;
+                    renderMailbox();
+                };
+
+                btn.className = isSelected
+                    ? "px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-burgundy text-white shadow-xs transition cursor-pointer flex items-center gap-1.5"
+                    : "px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-cream hover:bg-goldlight/60 text-deepgreen border border-gold/50 transition cursor-pointer flex items-center gap-1.5";
+
+                btn.innerHTML = `
+                    <span>${escapeHtml(option)}</span>
+                    <span class="text-[11px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-white/25 text-white' : 'bg-deepgreen/10 text-deepgreen'}">${count}</span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function toggleHeart(id, btnElement) {
+            const target = letters.find(l => l.id === id);
+            if (!target) return;
+
+            target.hearts += 1;
+            const countSpan = document.getElementById(`heart-count-${id}`);
+            if (countSpan) {
+                countSpan.textContent = target.hearts;
+            }
+            if (btnElement) {
+                btnElement.classList.remove("heart-pop");
+                void btnElement.offsetWidth;
+                btnElement.classList.add("heart-pop");
+            }
+        }
+
+        // ==========================================
+        // 나눔회 현장 전체 낭독 모드 (3초 자동 재생 로직)
+        // ==========================================
+        function openSlideMode() {
+            if (letters.length === 0) return;
+            currentSlideIndex = 0;
+            isAutoPlaying = true;
+            updateSlideView();
+            updateAutoPlayUI();
+
+            const modal = document.getElementById("slideModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+
+            startSlideAutoTimer();
+        }
+
+        function closeSlideMode() {
+            stopSlideAutoTimer();
+            const modal = document.getElementById("slideModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            renderMailbox();
+        }
+
+        function startSlideAutoTimer() {
+            stopSlideAutoTimer();
+            if (!isAutoPlaying) return;
+
+            restartProgressBar();
+            slideAutoInterval = setInterval(() => {
+                nextSlide();
+                restartProgressBar();
+            }, SLIDE_DURATION_MS);
+        }
+
+        function stopSlideAutoTimer() {
+            if (slideAutoInterval) {
+                clearInterval(slideAutoInterval);
+                slideAutoInterval = null;
+            }
+            const bar = document.getElementById("slideProgressBar");
+            if (bar) {
+                bar.classList.remove("slide-progress-animate");
+                bar.style.width = "0%";
+            }
+        }
+
+        function restartProgressBar() {
+            const bar = document.getElementById("slideProgressBar");
+            if (!bar) return;
+            bar.classList.remove("slide-progress-animate");
+            void bar.offsetWidth; // 리플로우 트리거로 애니메이션 초기화
+            if (isAutoPlaying) {
+                bar.classList.add("slide-progress-animate");
+            }
+        }
+
+        function toggleAutoPlay() {
+            isAutoPlaying = !isAutoPlaying;
+            updateAutoPlayUI();
+            if (isAutoPlaying) {
+                startSlideAutoTimer();
+            } else {
+                stopSlideAutoTimer();
+            }
+        }
+
+        function updateAutoPlayUI() {
+            const btn = document.getElementById("toggleAutoPlayBtn");
+            const badge = document.getElementById("autoStatusBadge");
+            if (isAutoPlaying) {
+                btn.innerHTML = "<span>⏸ 일시정지</span>";
+                btn.className = "px-5 py-3 rounded-2xl bg-burgundy hover:bg-cranberry text-white font-bold text-sm sm:text-base shadow-lg transition cursor-pointer flex items-center gap-1.5";
+                badge.textContent = "3초 자동재생 중";
+                badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-burgundy text-white font-bold";
+            } else {
+                btn.innerHTML = "<span>▶ 자동재생</span>";
+                btn.className = "px-5 py-3 rounded-2xl bg-forestgreen hover:bg-deepgreen text-white font-bold text-sm sm:text-base shadow-lg transition cursor-pointer flex items-center gap-1.5 border border-gold/40";
+                badge.textContent = "일시정지됨";
+                badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-white/20 text-cream font-bold";
+            }
+        }
+
+        function updateSlideView() {
+            const letter = letters[currentSlideIndex];
+            document.getElementById("slideCounter").textContent = `${currentSlideIndex + 1} / ${letters.length} 번째 편지`;
+            document.getElementById("slideRecipient").textContent = `🎁 To. ${letter.recipient}`;
+            document.getElementById("slideContent").textContent = letter.content;
+            document.getElementById("slideSender").textContent = letter.sender;
+            document.getElementById("slideHearts").textContent = letter.hearts;
+        }
+
+        function nextSlide() {
+            currentSlideIndex = (currentSlideIndex + 1) % letters.length;
+            updateSlideView();
+        }
+
+        function prevSlide() {
+            currentSlideIndex = (currentSlideIndex - 1 + letters.length) % letters.length;
+            updateSlideView();
+        }
+
+        function manualNextSlide() {
+            nextSlide();
+            if (isAutoPlaying) startSlideAutoTimer();
+        }
+
+        function manualPrevSlide() {
+            prevSlide();
+            if (isAutoPlaying) startSlideAutoTimer();
+        }
+
+        function likeCurrentSlide() {
+            const letter = letters[currentSlideIndex];
+            letter.hearts += 1;
+            document.getElementById("slideHearts").textContent = letter.hearts;
+            const btn = document.getElementById("slideHeartBtn");
+            btn.classList.remove("heart-pop");
+            void btn.offsetWidth;
+            btn.classList.add("heart-pop");
+        }
+
+        // 키보드 화살표, 스페이스바(일시정지/재생), ESC 지원
+        document.addEventListener("keydown", (e) => {
+            const modal = document.getElementById("slideModal");
+            if (modal.classList.contains("hidden")) return;
+
+            if (e.key === "ArrowRight") manualNextSlide();
+            else if (e.key === "ArrowLeft") manualPrevSlide();
+            else if (e.key === " ") {
+                e.preventDefault();
+                toggleAutoPlay();
+            }
+            else if (e.key === "Escape") closeSlideMode();
+        });
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
