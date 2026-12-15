@@ -702,12 +702,112 @@
         </div>
     </div>
 
+    <!-- 편지 수정 모달 -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+        <div class="bg-paper rounded-3xl max-w-lg w-full shadow-2xl border-2 border-gold animate-popup relative overflow-hidden">
+            <div class="airmail-border w-full"></div>
+            <div class="p-6 sm:p-8">
+                <div class="flex items-center justify-between border-b border-gold/35 pb-3 mb-5">
+                    <h3 class="text-lg sm:text-xl font-bold text-deepgreen flex items-center gap-2">
+                        <span>✏️ 산타 편지 수정하기</span>
+                    </h3>
+                    <button type="button" onclick="closeEditModal()" class="text-ink/50 hover:text-burgundy font-bold text-lg px-2 cursor-pointer">✕</button>
+                </div>
+
+                <form id="editForm" onsubmit="handleSaveEdit(event)" class="space-y-4">
+                    <input type="hidden" id="editLetterId">
+
+                    <div>
+                        <label for="editRecipientSelect" class="block text-sm font-bold text-deepgreen mb-1.5">
+                            🎁 받는 부서 / 학년
+                        </label>
+                        <select id="editRecipientSelect" required
+                            class="w-full rounded-2xl border border-gold/60 bg-cream/60 px-4 py-2.5 text-sm sm:text-base font-bold text-ink focus:outline-none focus:ring-2 focus:ring-deepgreen">
+                        </select>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="editLetterContent" class="block text-sm font-bold text-deepgreen">
+                                💌 칭찬 내용
+                            </label>
+                            <span id="editCharCount" class="text-xs text-ink/50">0 / 400자</span>
+                        </div>
+                        <textarea id="editLetterContent" rows="5" maxlength="400" required
+                            oninput="updateEditCharCount()"
+                            class="w-full rounded-2xl border border-gold/60 bg-cream/40 p-3.5 text-sm sm:text-base leading-relaxed text-ink focus:outline-none focus:ring-2 focus:ring-deepgreen resize-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="editSenderInput" class="block text-sm font-bold text-deepgreen mb-1.5">
+                            🦌 보내는 사람
+                        </label>
+                        <input type="text" id="editSenderInput" maxlength="25" placeholder="익명의 산타"
+                            class="w-full rounded-2xl border border-gold/60 bg-cream/60 px-4 py-2.5 text-sm sm:text-base text-ink focus:outline-none focus:ring-2 focus:ring-deepgreen">
+                    </div>
+
+                    <div class="pt-2 flex gap-2.5">
+                        <button type="button" onclick="closeEditModal()"
+                            class="flex-1 py-3 px-4 rounded-2xl bg-cream hover:bg-goldlight/60 text-deepgreen border border-gold/60 font-bold text-sm transition cursor-pointer">
+                            취소
+                        </button>
+                        <button type="submit"
+                            class="flex-1 py-3 px-4 rounded-2xl bg-deepgreen hover:bg-forestgreen text-white font-bold text-sm shadow-md transition cursor-pointer">
+                            수정 완료 저장
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 삭제 확인 모달 -->
+    <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+        <div class="bg-paper rounded-3xl max-w-sm w-full p-6 sm:p-7 text-center shadow-2xl border-2 border-gold animate-popup relative overflow-hidden">
+            <div class="airmail-border absolute top-0 left-0 w-full"></div>
+            <div class="w-14 h-14 mx-auto mt-2 mb-3 rounded-full bg-red-50 flex items-center justify-center text-3xl border border-red-200">
+                🗑️
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-deepgreen mb-2">편지를 삭제할까요?</h3>
+            <p id="deleteConfirmMsg" class="text-sm text-ink/75 mb-6 leading-relaxed">
+                삭제한 편지는 다시 복구할 수 없습니다.
+            </p>
+            <div class="flex gap-2.5">
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 px-4 rounded-2xl bg-cream hover:bg-goldlight/60 text-deepgreen border border-gold/60 font-bold text-sm transition cursor-pointer">
+                    취소
+                </button>
+                <button type="button" onclick="confirmDeleteLetter()" class="flex-1 py-2.5 px-4 rounded-2xl bg-burgundy hover:bg-cranberry text-white font-bold text-sm shadow-md transition cursor-pointer">
+                    삭제하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 안내 메시지 모달 -->
+    <div id="noticeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+        <div class="bg-paper rounded-3xl max-w-sm w-full p-6 sm:p-7 text-center shadow-2xl border-2 border-gold animate-popup relative overflow-hidden">
+            <div class="airmail-border absolute top-0 left-0 w-full"></div>
+            <div class="w-14 h-14 mx-auto mt-2 mb-3 rounded-full bg-goldlight flex items-center justify-center text-3xl">
+                🎄
+            </div>
+            <p id="noticeModalMsg" class="text-sm sm:text-base font-bold text-deepgreen mb-5 leading-relaxed">
+                안내 메시지
+            </p>
+            <button type="button" onclick="closeNoticeModal()" class="w-full py-2.5 px-4 rounded-2xl bg-deepgreen hover:bg-forestgreen text-white font-bold text-sm transition cursor-pointer">
+                확인
+            </button>
+        </div>
+    </div>
+
     <script>
-        // 여수여고 부서 및 학년 목록 ('교장 선생님', '교감 선생님' 반영)
+        const STORAGE_KEY = "yeosu_santa_letters_2026_v3";
+
+        // '식생활관' 반영 및 '교무행정사님' 추가된 여수여고 부서·학년 목록
         const DEPARTMENTS = [
             "학교 전체",
             "교장 선생님",
             "교감 선생님",
+            "교무행정사님",
             "교무기획부",
             "교육과정부",
             "연구정보부",
@@ -723,131 +823,40 @@
             "특수",
             "보건",
             "Wee클래스",
-            "영양",
+            "식생활관",
             "행정실"
         ];
 
-        // 초기 샘플 칭찬 편지 데이터
-        const INITIAL_LETTERS = [
-            {
-                id: 101,
-                recipient: "교무기획부",
-                content: "복잡한 학사 일정과 굵직한 학교 행사들을 꼼꼼하게 조율해 주셔서 올 한 해 현장에서 큰 갈피를 잡을 수 있었습니다. 보이지 않는 곳에서 미리 챙겨 주신 세심함 덕분에 여수여고의 1년이 참 안정적으로 흘러갔습니다.",
-                sender: "든든한 동료 교사 산타",
-                timestamp: "2026. 12. 15. 오전 09:20",
-                hearts: 14
-            },
-            {
-                id: 102,
-                recipient: "교장 선생님",
-                content: "늘 따뜻한 시선으로 학생들과 선생님들의 목소리에 귀 기울여 주시고, 여수여고가 행복하게 성장할 수 있도록 든든한 울타리가 되어 주셔서 진심으로 감사드립니다. 건강한 연말 보내세요!",
-                sender: "여수여고 교직원 산타 일동",
-                timestamp: "2026. 12. 15. 오전 09:30",
-                hearts: 25
-            },
-            {
-                id: 103,
-                recipient: "교감 선생님",
-                content: "학교 곳곳의 크고 작은 일들을 세심하게 살피시고, 선생님들이 교육활동에 전념할 수 있도록 항상 따뜻하게 격려하고 지원해 주셔서 큰 힘이 되었습니다. 올 한 해 정말 감사드립니다!",
-                sender: "감사한 마음을 담은 산타",
-                timestamp: "2026. 12. 15. 오전 09:38",
-                hearts: 23
-            },
-            {
-                id: 104,
-                recipient: "3학년부",
-                content: "수능과 수시 지도까지 긴 호흡으로 학생들 한 명 한 명의 진로를 끝까지 책임져 주신 3학년부 선생님들 정말 존경합니다. 새벽부터 밤늦게까지 불 켜진 교무실을 보며 큰 감동을 받았습니다. 정말 고생 많으셨어요!",
-                sender: "응원하는 후배 산타",
-                timestamp: "2026. 12. 15. 오전 09:45",
-                hearts: 21
-            },
-            {
-                id: 105,
-                recipient: "보건",
-                content: "아픈 학생들이 찾아올 때마다 늘 따뜻한 미소로 세심하게 보살펴 주시고, 교직원들의 건강까지 꼼꼼히 챙겨 주셔서 정말 감사합니다. 보건실이 있어 우리 학교가 한층 더 안전하고 포근합니다!",
-                sender: "건강 지킴이 산타",
-                timestamp: "2026. 12. 15. 오전 09:58",
-                hearts: 18
-            },
-            {
-                id: 106,
-                recipient: "교육과정부",
-                content: "고교학점제와 다양한 선택과목 운영으로 챙길 서류와 안내 사항이 산더미였을 텐데, 항상 친절하게 설명해 주시고 선생님들의 수업 연구를 뒷받침해 주셔서 감사합니다.",
-                sender: "익명의 산타",
-                timestamp: "2026. 12. 15. 오전 10:10",
-                hearts: 12
-            },
-            {
-                id: 107,
-                recipient: "Wee클래스",
-                content: "마음이 지치고 흔들리는 아이들의 이야기에 늘 깊이 귀 기울여 주시고, 담임교사와도 따뜻하게 소통하며 함께 해법을 찾아주셔서 큰 의지가 되었습니다. 여수여고의 다정한 쉼터가 되어주셔서 고맙습니다.",
-                sender: "고마운 담임 산타",
-                timestamp: "2026. 12. 15. 오전 10:22",
-                hearts: 17
-            },
-            {
-                id: 108,
-                recipient: "생활안전부",
-                content: "매일 아침 등굣길 맞이부터 학생들의 안전과 생활 지도를 위해 늘 현장에서 발로 뛰어주셔서 감사합니다. 덕분에 학생들이 편안하고 안전한 울타리 안에서 즐겁게 학교생활을 할 수 있었습니다.",
-                sender: "감사한 마음을 담은 산타",
-                timestamp: "2026. 12. 15. 오전 10:32",
-                hearts: 16
-            },
-            {
-                id: 109,
-                recipient: "영양",
-                content: "매일 점심시간이 기다려질 만큼 정성 가득하고 건강한 급식을 준비해 주셔서 정말 감사합니다. 맛있는 식사 한 끼 덕분에 오후 수업과 업무까지 힘내서 이어갈 수 있었습니다. 늘 감사드립니다!",
-                sender: "점심시간이 행복한 산타",
-                timestamp: "2026. 12. 15. 오전 10:48",
-                hearts: 24
-            },
-            {
-                id: 110,
-                recipient: "1학년부",
-                content: "중학교를 갓 졸업하고 입학한 1학년 학생들이 여수여고에 잘 적응할 수 있도록 따뜻하게 보듬어 주셔서 감사합니다. 학기 초부터 지금까지 애써주신 덕분에 아이들이 한 뼘 더 성장했습니다.",
-                sender: "익명의 산타",
-                timestamp: "2026. 12. 15. 오전 11:05",
-                hearts: 11
-            },
-            {
-                id: 111,
-                recipient: "특수",
-                content: "학생 한 명 한 명의 속도와 눈높이에 맞춰 세심하게 지도하시고, 통합교육 환경에서도 모든 아이들이 자연스럽게 어울릴 수 있도록 다리를 놓아주셔서 깊이 감사드립니다.",
-                sender: "함께 걷는 동료 산타",
-                timestamp: "2026. 12. 15. 오전 11:12",
-                hearts: 15
-            },
-            {
-                id: 112,
-                recipient: "2학년부",
-                content: "학교의 허리 역할을 하며 학업과 동아리, 진로 탐색까지 균형 있게 이끌어 주신 2학년부 선생님들 최고예요! 활기차고 따뜻한 학년 분위기 덕분에 지나갈 때마다 기분이 좋아졌습니다.",
-                sender: "루돌프 산타",
-                timestamp: "2026. 12. 15. 오전 11:18",
-                hearts: 13
-            },
-            {
-                id: 113,
-                recipient: "진로상담",
-                content: "진로 방향을 고민하는 학생들에게 현실적이면서도 따뜻한 조언을 건네주시고, 맞춤형 상담으로 아이들이 스스로 길을 찾을 수 있도록 이끌어 주셔서 진심으로 감사합니다.",
-                sender: "익명의 산타",
-                timestamp: "2026. 12. 15. 오전 11:30",
-                hearts: 14
-            },
-            {
-                id: 114,
-                recipient: "행정실",
-                content: "쾌적한 교육 환경 조성부터 각종 예산·시설 지원까지 항상 신속하고 따뜻하게 협조해 주셔서 감사합니다. 행정실 선생님들의 든든한 지원 덕분에 교육활동에만 온전히 집중할 수 있었습니다!",
-                sender: "교무실 산타 일동",
-                timestamp: "2026. 12. 15. 오전 11:55",
-                hearts: 19
-            }
-        ];
+        // 예시 편지 없이 깨끗한 빈 우편함으로 시작
+        const INITIAL_LETTERS = [];
 
-        // 애플리케이션 상태 (In-Memory State)
-        let letters = [...INITIAL_LETTERS];
+        function loadLetters() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved !== null) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {
+                console.warn("로컬 저장소 불러오기 실패:", e);
+            }
+            return [...INITIAL_LETTERS];
+        }
+
+        function saveLetters() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(letters));
+            } catch (e) {
+                console.warn("로컬 저장소 저장 실패:", e);
+            }
+        }
+
+        // 애플리케이션 상태
+        let letters = loadLetters();
         let selectedFilter = "전체 보기";
         let lastSentRecipient = "전체 보기";
         let currentSlideIndex = 0;
+        let pendingDeleteId = null;
 
         // 3초 자동 낭독 타이머 상태
         let slideAutoInterval = null;
@@ -906,6 +915,7 @@
         // 부서/학년 선택 드롭다운 및 빠른 버튼 초기화
         function initDepartmentControls() {
             const select = document.getElementById("recipientSelect");
+            const editSelect = document.getElementById("editRecipientSelect");
             const quickContainer = document.getElementById("deptQuickButtons");
 
             DEPARTMENTS.forEach((dept, idx) => {
@@ -913,6 +923,11 @@
                 option.value = dept;
                 option.textContent = dept;
                 select.appendChild(option);
+
+                const editOption = document.createElement("option");
+                editOption.value = dept;
+                editOption.textContent = dept;
+                editSelect.appendChild(editOption);
 
                 const btn = document.createElement("button");
                 btn.type = "button";
@@ -978,6 +993,12 @@
             counter.textContent = `${textarea.value.length} / 400자`;
         }
 
+        function updateEditCharCount() {
+            const textarea = document.getElementById("editLetterContent");
+            const counter = document.getElementById("editCharCount");
+            counter.textContent = `${textarea.value.length} / 400자`;
+        }
+
         function appendPhrase(phrase) {
             const textarea = document.getElementById("letterContent");
             const current = textarea.value.trim();
@@ -987,18 +1008,6 @@
                 updateCharCount();
                 textarea.focus();
             }
-        }
-
-        function getFormattedNow() {
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, "0");
-            const day = String(now.getDate()).padStart(2, "0");
-            const hours = now.getHours();
-            const ampm = hours >= 12 ? "오후" : "오전";
-            const hour12 = String(hours % 12 || 12).padStart(2, "0");
-            const mins = String(now.getMinutes()).padStart(2, "0");
-            return `${year}. ${month}. ${day}. ${ampm} ${hour12}:${mins}`;
         }
 
         function handleSendLetter(event) {
@@ -1016,11 +1025,11 @@
                 recipient,
                 content,
                 sender,
-                timestamp: getFormattedNow(),
                 hearts: 1
             };
 
             letters.unshift(newLetter);
+            saveLetters();
             lastSentRecipient = recipient;
             updateTotalCount();
 
@@ -1049,6 +1058,93 @@
 
         function updateTotalCount() {
             document.getElementById("totalLetterCount").textContent = `${letters.length}통`;
+        }
+
+        // 편지 수정 모달 열기
+        function openEditModal(id) {
+            const target = letters.find(l => l.id === id);
+            if (!target) return;
+
+            document.getElementById("editLetterId").value = target.id;
+            document.getElementById("editRecipientSelect").value = target.recipient;
+            document.getElementById("editLetterContent").value = target.content;
+            document.getElementById("editSenderInput").value = target.sender === "익명의 산타" ? "" : target.sender;
+            updateEditCharCount();
+
+            const modal = document.getElementById("editModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById("editModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function handleSaveEdit(event) {
+            event.preventDefault();
+
+            const id = Number(document.getElementById("editLetterId").value);
+            const recipient = document.getElementById("editRecipientSelect").value;
+            const content = document.getElementById("editLetterContent").value.trim();
+            const senderRaw = document.getElementById("editSenderInput").value.trim();
+            const sender = senderRaw || "익명의 산타";
+
+            if (!content) return;
+
+            const target = letters.find(l => l.id === id);
+            if (target) {
+                target.recipient = recipient;
+                target.content = content;
+                target.sender = sender;
+                saveLetters();
+            }
+
+            closeEditModal();
+            renderMailbox();
+        }
+
+        // 편지 삭제 모달 열기/확정
+        function deleteLetter(id) {
+            const target = letters.find(l => l.id === id);
+            if (!target) return;
+
+            pendingDeleteId = id;
+            document.getElementById("deleteConfirmMsg").innerHTML = 
+                `<strong class="text-deepgreen">[${escapeHtml(target.recipient)}]</strong> 우편함의 이 편지를 삭제할까요?<br>삭제된 내용은 복구할 수 없습니다.`;
+            const modal = document.getElementById("deleteConfirmModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            const modal = document.getElementById("deleteConfirmModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function confirmDeleteLetter() {
+            if (pendingDeleteId === null) return;
+            letters = letters.filter(l => l.id !== pendingDeleteId);
+            saveLetters();
+            updateTotalCount();
+            closeDeleteModal();
+            renderMailbox();
+        }
+
+        function openNoticeModal(message) {
+            document.getElementById("noticeModalMsg").textContent = message;
+            const modal = document.getElementById("noticeModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeNoticeModal() {
+            const modal = document.getElementById("noticeModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
         }
 
         // 우편함 필터 버튼 및 편지 카드 렌더링
@@ -1098,13 +1194,23 @@
                         </div>
                     </div>
 
-                    <!-- 하단 공감 버튼 및 보낸 이 -->
-                    <div class="px-6 sm:px-7 py-4 bg-cream/70 border-t border-gold/35 flex items-center justify-between gap-2">
-                        <button onclick="toggleHeart(${letter.id}, this)" 
-                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-paper hover:bg-burgundy/10 border border-burgundy/25 text-burgundy text-xs sm:text-sm font-bold transition cursor-pointer">
-                            <span>따뜻해요 ❤️</span>
-                            <span id="heart-count-${letter.id}">${letter.hearts}</span>
-                        </button>
+                    <!-- 하단 공감, 수정/삭제 버튼 및 보낸 이 -->
+                    <div class="px-5 sm:px-7 py-3.5 bg-cream/70 border-t border-gold/35 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="toggleHeart(${letter.id}, this)" 
+                                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-paper hover:bg-burgundy/10 border border-burgundy/25 text-burgundy text-xs sm:text-sm font-bold transition cursor-pointer">
+                                <span>따뜻해요 ❤️</span>
+                                <span id="heart-count-${letter.id}">${letter.hearts}</span>
+                            </button>
+                            <button onclick="openEditModal(${letter.id})" title="편지 수정"
+                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-paper hover:bg-goldlight/70 border border-gold/50 text-deepgreen text-xs font-bold transition cursor-pointer">
+                                <span>✏️ 수정</span>
+                            </button>
+                            <button onclick="deleteLetter(${letter.id})" title="편지 삭제"
+                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-paper hover:bg-red-50 border border-red-200 text-red-700 text-xs font-bold transition cursor-pointer">
+                                <span>🗑️ 삭제</span>
+                            </button>
+                        </div>
                         <div class="text-xs sm:text-sm font-bold text-deepgreen">
                             From. ${escapeHtml(letter.sender)} 🎅
                         </div>
@@ -1149,6 +1255,8 @@
             if (!target) return;
 
             target.hearts += 1;
+            saveLetters();
+
             const countSpan = document.getElementById(`heart-count-${id}`);
             if (countSpan) {
                 countSpan.textContent = target.hearts;
@@ -1164,7 +1272,10 @@
         // 나눔회 현장 전체 낭독 모드 (3초 자동 재생 로직)
         // ==========================================
         function openSlideMode() {
-            if (letters.length === 0) return;
+            if (letters.length === 0) {
+                openNoticeModal("아직 도착한 산타 편지가 없습니다. 먼저 편지를 작성해 주세요!");
+                return;
+            }
             currentSlideIndex = 0;
             isAutoPlaying = true;
             updateSlideView();
@@ -1187,7 +1298,7 @@
 
         function startSlideAutoTimer() {
             stopSlideAutoTimer();
-            if (!isAutoPlaying) return;
+            if (!isAutoPlaying || letters.length === 0) return;
 
             restartProgressBar();
             slideAutoInterval = setInterval(() => {
@@ -1212,7 +1323,7 @@
             const bar = document.getElementById("slideProgressBar");
             if (!bar) return;
             bar.classList.remove("slide-progress-animate");
-            void bar.offsetWidth; // 리플로우 트리거로 애니메이션 초기화
+            void bar.offsetWidth;
             if (isAutoPlaying) {
                 bar.classList.add("slide-progress-animate");
             }
@@ -1245,6 +1356,7 @@
         }
 
         function updateSlideView() {
+            if (letters.length === 0) return;
             const letter = letters[currentSlideIndex];
             document.getElementById("slideCounter").textContent = `${currentSlideIndex + 1} / ${letters.length} 번째 편지`;
             document.getElementById("slideRecipient").textContent = `🎁 To. ${letter.recipient}`;
@@ -1254,11 +1366,13 @@
         }
 
         function nextSlide() {
+            if (letters.length === 0) return;
             currentSlideIndex = (currentSlideIndex + 1) % letters.length;
             updateSlideView();
         }
 
         function prevSlide() {
+            if (letters.length === 0) return;
             currentSlideIndex = (currentSlideIndex - 1 + letters.length) % letters.length;
             updateSlideView();
         }
@@ -1274,8 +1388,10 @@
         }
 
         function likeCurrentSlide() {
+            if (letters.length === 0) return;
             const letter = letters[currentSlideIndex];
             letter.hearts += 1;
+            saveLetters();
             document.getElementById("slideHearts").textContent = letter.hearts;
             const btn = document.getElementById("slideHeartBtn");
             btn.classList.remove("heart-pop");
@@ -1283,8 +1399,23 @@
             btn.classList.add("heart-pop");
         }
 
-        // 키보드 화살표, 스페이스바(일시정지/재생), ESC 지원
+        // 키보드 단축키 지원
         document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                if (!document.getElementById("editModal").classList.contains("hidden")) {
+                    closeEditModal();
+                    return;
+                }
+                if (!document.getElementById("deleteConfirmModal").classList.contains("hidden")) {
+                    closeDeleteModal();
+                    return;
+                }
+                if (!document.getElementById("noticeModal").classList.contains("hidden")) {
+                    closeNoticeModal();
+                    return;
+                }
+            }
+
             const modal = document.getElementById("slideModal");
             if (modal.classList.contains("hidden")) return;
 
